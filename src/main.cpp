@@ -15,6 +15,7 @@ Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, -1);
 
 // put function declarations here:
 void printSerialBMESensor(float temp, float humidity, float pressure);
+void printDisplay(float temp, float humidity, float pressure);
 
 void setup() {
   // Initial Serial Setup
@@ -27,6 +28,7 @@ void setup() {
     Serial.println("Could not find BME280 sensor!");
     while (1);
   }
+  Serial.println("BME280 connected!");
 
   // Initialize SSD1306 OLED Screen
   bool statusOLED =  display.begin(SSD1306_SWITCHCAPVCC, 0x3C);
@@ -34,8 +36,12 @@ void setup() {
     Serial.println("OLED failed");
     while (true);
   }
+  Serial.println("OLED connected!");
 
-  Serial.println("BME280 connected!");
+  // screen buffer
+  display.display();
+  delay(2000);
+  display.clearDisplay();
 }
 
 void loop() {
@@ -44,11 +50,43 @@ void loop() {
   float pressure = bme.readPressure() / 100.0F;
 
   printSerialBMESensor(temp, humidity, pressure);
+  printDisplay(temp, humidity, pressure);
 
-  delay(3000);
+  delay(10000);
 }
 
 // put function definitions here:
+void printDisplay(float temp, float humidity, float pressure){
+  display.clearDisplay();
+  display.setTextSize(1);
+  display.setTextColor(SSD1306_WHITE);
+  display.setCursor(0,0);
+
+  // fancify
+  display.drawRect(0,0,128,64,SSD1306_WHITE);
+  display.setCursor(10,10);
+  display.println("My Weather Station");
+
+  
+  // temp
+  display.setCursor(10,28);
+  display.print("Temp: ");
+  display.print((temp * 1.8) + 32);
+  display.println(" F");
+  // humidity
+  display.setCursor(10,38);
+  display.print("Hum:  ");
+  display.print(humidity);
+  display.println(" %");
+  // air pressure
+  display.setCursor(10,48);
+  display.print("Air:  ");
+  display.print(pressure);
+  display.println(" hPa");
+
+  display.display();
+}
+
 void printSerialBMESensor(float temp, float humidity, float pressure){
   Serial.print("Temp: ");
   Serial.print((temp * 1.8) + 32);
